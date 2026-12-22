@@ -114,7 +114,7 @@ def main() -> int:
 
     try:
         diff_resp = requests.get(
-            f"https://https://github.com{repo}/pulls/{pr_number}",
+            f"https://github.com{repo}/pulls/{pr_number}",
             headers={**base_headers, "Accept": "application/vnd.github.v3.diff"},
             timeout=30,
         )
@@ -127,7 +127,7 @@ def main() -> int:
         review = review_diff(filtered_diff)
         body = format_comment(review, truncated)
 
-        comments_url = f"https://https://github.com{repo}/issues/{pr_number}/comments"
+        comments_url = f"https://github.com{repo}/issues/{pr_number}/comments"
         comments_resp = requests.get(
             comments_url,
             headers={**base_headers, "Accept": "application/vnd.github+json"},
@@ -143,7 +143,7 @@ def main() -> int:
 
         if existing_id:
             patch_resp = requests.patch(
-                f"https://https://github.com{repo}/issues/comments/{existing_id}",
+                f"https://github.com{repo}/issues/comments/{existing_id}",
                 headers={**base_headers, "Accept": "application/vnd.github+json"},
                 json={"body": body},
                 timeout=30,
