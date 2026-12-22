@@ -1,0 +1,62 @@
+"""FastAPI application for code review assistant."""
+
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+
+from .reviewer import review_code
+
+
+app = FastAPI(title="Code Review Assistant", version="0.1.0")
+
+# Enable CORS for frontend integration
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # In production, restrict to specific origins
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+class ReviewRequest(BaseModel):
+    """Request model for code review endpoint."""
+    code: str
+    language: str
+
+
+class ReviewResponse(BaseModel):
+    """Response model for code review endpoint."""
+    summary: str
+    issues: list[dict]
+
+
+@app.get("/health")
+async def health_check() -> dict[str, str]:
+    """Health check endpoint."""
+    return {"status": "ok"}
+
+
+@app.post("/review", response_model=ReviewResponse)
+async def review_endpoint(request: ReviewRequest) -> ReviewResponse:
+    """
+    Review code and return issues.
+
+    Args:
+        request: ReviewRequest with code and language
+
+    Returns:
+        ReviewResponse with summary and issues
+
+    Raises:
+        HTTPException: 400 for invalid input, 502 for API/parsing errors
+    """
+    try:
+        result = review_code(request.code, request.language)
+        return ReviewResponse(**result)
+    except ValueError as e:
+        # Input validation errors (empty code, too long)
+        raise HTTPException(status_code=400, detail=str(e)) from e
+    except RuntimeError as e:
+        # API errors or JSON parsing errors
+        raise HTTPException(status_code=502, detail=str(e)) from e
