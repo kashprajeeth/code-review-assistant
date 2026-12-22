@@ -129,3 +129,23 @@ def test_review_handles_validation_error():
         )
 
     assert response.status_code == 400
+
+def test_review_diff_mocked(monkeypatch):
+    from unittest.mock import MagicMock, patch
+    from app.reviewer import review_diff
+
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
+    mock_msg = MagicMock()
+    mock_msg.content = [
+        MagicMock(
+            text='{"summary": "Found SQL injection", "issues": [{"file": "demo.py", "line": 5, "severity": "high", "category": "security", "problem": "SQL injection", "fix": "Use parameterized query"}]}'
+        )
+    ]
+
+    with patch("app.reviewer.Anthropic") as mock_anthropic:
+        mock_anthropic.return_value.messages.create.return_value = mock_msg
+        result = review_diff("diff --git a/demo.py b/demo.py\n+query = 'SELECT ' + name")
+
+    assert result["summary"] == "Found SQL injection"
+    assert len(result["issues"]) == 1
+    assert result["issues"][0]["file"] == "demo.py"

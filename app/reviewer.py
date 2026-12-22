@@ -112,3 +112,57 @@ def review_code(code: str, language: str) -> dict[str, Any]:
         if isinstance(e, RuntimeError):
             raise
         raise RuntimeError(f"Unexpected error during review: {e}") from e
+DIFF_SYSTEM_PROMPT = (
+    "You are a senior reviewer reviewing a pull request diff. "
+    "Focus on bugs, security issues, performance and maintainability. "
+    "Don't nitpick formatting. Only comment on added or changed lines "
+    "(lines starting with +). Respond with JSON only in this shape: "
+    '{"summary": str, "issues": [{"file": str, "line": int, '
+    '"severity": "high|medium|low", '
+    '"category": "bug|security|performance|style", '
+    '"problem": str, "fix": str}]}'
+)
+
+
+def review_diff(diff_text: str) -> dict:
+    """Review a unified git diff and return structured JSON issues."""
+    if not diff_text or not diff_text.strip():
+        return {"summary": "No changes to review.", "issues": []}
+
+    api_key = os.getenv("ANTHROPIC_API_KEY")
+    if not api_key:
+        raise RuntimeError("ANTHROPIC_API_KEY is not set.")
+
+    base_url = os.getenv("ANTHROPIC_BASE_URL")
+    client = Anthropic(api_key=api_key, base_url=base_url) if base_url else Anthropic(api_key=api_key)
+
+    try:
+        response = client.messages.create(
+            model=CLAUDE_MODEL,
+            max_tokens=4096,
+            system=DIFF_SYSTEM_PROMPT,
+            messages=[{"role": "user", "content": f"Review this unified git diff:\n\n{diff_text}"}],
+        )
+        content = response.content[0].text if response.content else ""
+        content = content.strip()
+        if content.startswith("```"):
+            content = content.split("\n", 1)[1] if "\n" in content else ""
+            if content.endswith("```"):
+                content = content[:-3]
+            content = content.strip()
+
+        try:
+            result = json.loads(content)
+        except json.JSONDecodeError as e:
+            raise RuntimeError(f"Model returned invalid JSON: {e}") from e
+
+        if not isinstance(result, dict) or "summary" not in result or "issues" not in result:
+            raise RuntimeError("Model response missing required fields (summary, issues)")
+
+        return result
+    except (APIError, APIConnectionError, RateLimitError) as e:
+        raise RuntimeError(f"Anthropic API error: {e}") from e
+    except Exception as e:
+        if isinstance(e, RuntimeError):
+            raise
+        raise RuntimeError(f"Unexpected error during diff review: {e}") from e
