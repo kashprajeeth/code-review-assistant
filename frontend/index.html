@@ -1,0 +1,67 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Code Review Assistant</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>AI Code Review Assistant</h1>
+      <p>Paste your code below to catch bugs, security flaws, and performance issues.</p>
+    </header>
+
+    <main>
+      <section class="editor-card">
+        <div class="controls-bar">
+          <div class="language-group">
+            <label for="language-select">Language:</label>
+            <select id="language-select">
+              <option value="python">Python</option>
+              <option value="javascript">JavaScript</option>
+              <option value="typescript">TypeScript</option>
+              <option value="java">Java</option>
+              <option value="cpp">C++</option>
+              <option value="csharp">C#</option>
+              <option value="go">Go</option>
+              <option value="php">PHP</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <button type="button" id="sample-btn" class="btn btn-secondary">Load sample</button>
+        </div>
+
+        <textarea
+          id="code-input"
+          rows="14"
+          placeholder="Paste your code here (up to 500 lines)..."
+          spellcheck="false"
+        ></textarea>
+
+        <div class="footer-bar">
+          <span id="line-counter" class="line-counter">0 / 500 lines</span>
+          <button type="button" id="review-btn" class="btn btn-primary">
+            <span id="spinner" class="spinner hidden" aria-hidden="true"></span>
+            <span id="review-btn-text">Review Code</span>
+          </button>
+        </div>
+      </section>
+
+      <div id="error-banner" class="error-banner hidden" role="alert"></div>
+
+      <section id="results-section" class="results-section hidden">
+        <div class="summary-card">
+          <h2>Review Summary</h2>
+          <p id="summary-text"></p>
+          <div id="severity-counts" class="severity-counts"></div>
+        </div>
+        <div id="issues-list" class="issues-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

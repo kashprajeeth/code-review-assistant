@@ -60,3 +60,5 @@ async def review_endpoint(request: ReviewRequest) -> ReviewResponse:
     except RuntimeError as e:
         # API errors or JSON parsing errors
         raise HTTPException(status_code=502, detail=str(e)) from e
+from fastapi.staticfiles import StaticFiles
+app.mount("/", StaticFiles(directory="frontend", html=True), name="frontend")
