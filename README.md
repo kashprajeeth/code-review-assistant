@@ -8,6 +8,9 @@ A web app that reviews code with the Claude API and reports bugs and style issue
 
 
 ## Features
+- Automatically reviews GitHub pull requests with GitHub Actions and posts the findings as a comment ([example](https://github.com/kashprajeeth/code-review-assistant/pull/1))
+- <img width="1038" height="683" alt="Screenshot 2026-12-23 124333" src="https://github.com/user-attachments/assets/fc44a23a-9f97-4e69-b61a-6725842c9c22" />
+
 - Paste up to 500 lines of code and get a review summary
 - Issues labelled by line number, severity and type
 - A suggested fix for each issue
