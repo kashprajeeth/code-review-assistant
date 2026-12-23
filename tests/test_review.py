@@ -138,6 +138,7 @@ def test_review_diff_mocked(monkeypatch):
     mock_msg = MagicMock()
     mock_msg.content = [
         MagicMock(
+            type="text",
             text='{"summary": "Found SQL injection", "issues": [{"file": "demo.py", "line": 5, "severity": "high", "category": "security", "problem": "SQL injection", "fix": "Use parameterized query"}]}'
         )
     ]

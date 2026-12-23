@@ -1,9 +1,24 @@
-﻿# Code Review Assistant
+﻿# AI Code Review Assistant
 
-An AI-powered tool that reviews code and pull requests using the Claude API.
+A web app that reviews code with the Claude API and reports bugs and style issues.
 
-## Status
-Work in progress.
+**Live demo:** https://code-review-assistant-l0ig.onrender.com (the first load can take about a minute)
+
+<img width="1043" height="242" alt="image" src="https://github.com/user-attachments/assets/05b895b3-fa0e-4693-9484-4e488abffefd" />
+
+
+## Features
+- Paste up to 500 lines of code and get a review summary
+- Issues labelled by line number, severity and type
+- A suggested fix for each issue
+- FastAPI backend with automated tests
+
+## Tech stack
+Python, FastAPI, Anthropic API, HTML, CSS, JavaScript, pytest
+
+## Limitations
+AI reviews can miss bugs or report false ones, so check suggestions before applying them.
+
 
 ## Quick Start
 
@@ -16,8 +31,8 @@ pip install -r requirements.txt
 Create a `.env` file with your API credentials:
 ```env
 ANTHROPIC_API_KEY=your_api_key_here
-ANTHROPIC_BASE_URL=https://api.anthropic.com  # or https://openrouter.ai for OpenRouter
-CLAUDE_MODEL=claude-3-5-sonnet-20241022       # or openrouter/free model name
+ANTHROPIC_BASE_URL=https://api.anthropic.com  # or https://openrouter.ai/api for OpenRouter
+CLAUDE_MODEL=claude-haiku-5-5      # or openrouter/free model name
 ```
 
 ### 3. Run the server

@@ -79,7 +79,7 @@ def review_code(code: str, language: str) -> dict[str, Any]:
         )
 
         # Extract text content from response
-        content = response.content[0].text if response.content else ""
+        content = "".join(b.text for b in response.content if b.type == "text")
 
         # Strip markdown code fences if present (e.g., ```json ... ```)
         content = content.strip()
@@ -143,7 +143,7 @@ def review_diff(diff_text: str) -> dict:
             system=DIFF_SYSTEM_PROMPT,
             messages=[{"role": "user", "content": f"Review this unified git diff:\n\n{diff_text}"}],
         )
-        content = response.content[0].text if response.content else ""
+        content = "".join(b.text for b in response.content if b.type == "text")
         content = content.strip()
         if content.startswith("```"):
             content = content.split("\n", 1)[1] if "\n" in content else ""
