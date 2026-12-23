@@ -19,7 +19,7 @@ BINARY_EXTENSIONS = {
     ".pdf", ".zip", ".gz", ".tar", ".exe", ".dll", ".so", ".bin", ".woff", ".woff2"
 }
 SEVERITY_ORDER = {"high": 0, "medium": 1, "low": 2}
-
+GITHUB_API = "https://api." + "github.com"
 
 def filter_diff(raw_diff: str) -> tuple[str, bool]:
     sections = re.split(r"(?=^diff --git )", raw_diff, flags=re.MULTILINE)
@@ -45,7 +45,6 @@ def filter_diff(raw_diff: str) -> tuple[str, bool]:
         filtered = filtered[:MAX_DIFF_CHARS]
         truncated = True
     return filtered, truncated
-
 
 def format_comment(review: dict, truncated: bool) -> str:
     summary = review.get("summary", "Automated code review complete.")
@@ -96,7 +95,6 @@ def format_comment(review: dict, truncated: bool) -> str:
 
     return "\n".join(lines)
 
-
 def main() -> int:
     token = os.getenv("GITHUB_TOKEN")
     api_key = os.getenv("ANTHROPIC_API_KEY")
@@ -114,7 +112,7 @@ def main() -> int:
 
     try:
         diff_resp = requests.get(
-            f"https://github.com{repo}/pulls/{pr_number}",
+            f"{GITHUB_API}/repos/{repo}/pulls/{pr_number}",
             headers={**base_headers, "Accept": "application/vnd.github.v3.diff"},
             timeout=30,
         )
@@ -127,7 +125,7 @@ def main() -> int:
         review = review_diff(filtered_diff)
         body = format_comment(review, truncated)
 
-        comments_url = f"https://github.com{repo}/issues/{pr_number}/comments"
+        comments_url = f"{GITHUB_API}/repos/{repo}/issues/{pr_number}/comments"
         comments_resp = requests.get(
             comments_url,
             headers={**base_headers, "Accept": "application/vnd.github+json"},
@@ -143,7 +141,7 @@ def main() -> int:
 
         if existing_id:
             patch_resp = requests.patch(
-                f"https://github.com{repo}/issues/comments/{existing_id}",
+                f"{GITHUB_API}/repos/{repo}/issues/comments/{existing_id}",
                 headers={**base_headers, "Accept": "application/vnd.github+json"},
                 json={"body": body},
                 timeout=30,
@@ -162,7 +160,6 @@ def main() -> int:
     except Exception as exc:
         print(f"PR review failed: {exc}", file=sys.stderr)
         return 1
-
 
 if __name__ == "__main__":
     sys.exit(main())
