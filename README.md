@@ -2,6 +2,9 @@
 
 A web app that reviews code with the Claude API and reports bugs and style issues.
 
+<img width="1043" height="242" alt="image" src="https://github.com/user-attachments/assets/05b895b3-fa0e-4693-9484-4e488abffefd" />
+
+
 ## Features
 - Paste up to 500 lines of code and get a review summary
 - Issues labelled by line number, severity and type
