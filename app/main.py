@@ -18,6 +18,24 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+import time
+from collections import deque
+from fastapi import Request
+from fastapi.responses import JSONResponse
+
+recent_reviews = deque()
+
+
+@app.middleware("http")
+async def limit_reviews(request: Request, call_next):
+    if request.method == "POST":
+        now = time.time()
+        while recent_reviews and now - recent_reviews[0] > 3600:
+            recent_reviews.popleft()
+        if len(recent_reviews) >= 20:
+            return JSONResponse(status_code=429, content={"detail": "Hourly review limit reached. Try again later."})
+        recent_reviews.append(now)
+    return await call_next(request)
 
 class ReviewRequest(BaseModel):
     """Request model for code review endpoint."""
