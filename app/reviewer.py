@@ -38,6 +38,7 @@ SYSTEM_PROMPT = """You are a senior code reviewer. Review the provided code and 
 Rules:
 - Return ONLY valid JSON, no markdown, no extra text
 - Be specific: cite line numbers, name the exact problem
+- Each code line starts with its number and "| ". That prefix is not part of the code. Copy that number into "line".
 - Severity: high = crash/data loss/security hole, medium = logic bug/performance issue, low = style/nitpick
 - Category: bug, security, performance, or style
 - If no issues found, return empty issues array
@@ -67,8 +68,9 @@ def review_code(code: str, language: str) -> dict[str, Any]:
     if len(lines) > 500:
         raise ValueError(f"Code too long: {len(lines)} lines (max 500)")
 
-    # Prepare user message with code
-    user_message = f"Language: {language}\n\nCode to review:\n```\n{code}\n```"
+    # Number each line so the model can cite it instead of counting
+    numbered = "\n".join(f"{number}| {line}" for number, line in enumerate(lines, 1))
+    user_message = f"Language: {language}\n\nCode to review:\n```\n{numbered}\n```"
 
     try:
         response = client.messages.create(
