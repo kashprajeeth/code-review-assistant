@@ -116,3 +116,7 @@ main .graph .big { font: 300 34px Sora, sans-serif; }
   body { padding: 36px 12px; }
   .editor-card, .summary-card, .issue-card { padding: 18px; }
 }
+
+/* Hexagon background */
+html { background: #03122b url("bg.png") center / cover no-repeat fixed; }
+body { background: none; }
