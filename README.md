@@ -1,86 +1,70 @@
-﻿# AI Code Review Assistant
+# AI Code Review Assistant
 
-A web app that reviews code with the Claude API and reports bugs and style issues.
+Paste your code and get a review: bugs, security flaws, performance and style issues, each with a line number and a suggested fix. It also reviews GitHub pull requests automatically.
 
 **Live demo:** https://code-review-assistant-l0ig.onrender.com (the first load can take about a minute)
 
-<img width="1147" height="312" alt="image" src="https://github.com/user-attachments/assets/6e1bbd84-5748-4a50-821a-b0846bf7272e" />
-
-
+![The app showing a review and quality score](docs/screenshot.png)
 
 ## Features
-- Automatically reviews GitHub pull requests with GitHub Actions and posts the findings as a comment ([example](https://github.com/kashprajeeth/code-review-assistant/pull/1))
-- <img width="1038" height="683" alt="Screenshot 2026-12-23 124333" src="https://github.com/user-attachments/assets/fc44a23a-9f97-4e69-b61a-6725842c9c22" />
 
-- Paste up to 500 lines of code and get a review summary
-- Issues labelled by line number, severity and type
-- A suggested fix for each issue
-- FastAPI backend with automated tests
+- Review up to 500 lines of code, with a summary and issues ranked high, medium or low
+- A quality score, an issues-by-category chart and a score history saved in your browser
+- Line numbers in the editor, matching the lines cited in the review
+- Pull request reviews with GitHub Actions, posted as a comment ([example](https://github.com/kashprajeeth/code-review-assistant/pull/1))
+- Hourly rate limits (10 per visitor, 60 in total) to protect API credit
+
+<img width="1038" alt="Automated review comment on a pull request" src="https://github.com/user-attachments/assets/fc44a23a-9f97-4e69-b61a-6725842c9c22" />
+
+## How it works
+
+1. The browser sends your code to the FastAPI backend.
+2. The backend numbers each line, so the model can cite lines instead of counting them.
+3. The model returns JSON through an Anthropic-compatible API (Anthropic or OpenRouter).
+4. The page shows the summary, score, charts and issues.
 
 ## Tech stack
-Python, FastAPI, Anthropic API, HTML, CSS, JavaScript, pytest
 
-## Limitations
-AI reviews can miss bugs or report false ones, so check suggestions before applying them.
+Python, FastAPI, Anthropic SDK, HTML, CSS, JavaScript, pytest, GitHub Actions, Render
 
+## Run it locally
 
-## Quick Start
-
-### 1. Install dependencies
 ```bash
 pip install -r requirements.txt
 ```
 
-### 2. Configure environment
-Create a `.env` file with your API credentials:
+Create a `.env` file:
+
 ```env
 ANTHROPIC_API_KEY=your_api_key_here
-ANTHROPIC_BASE_URL=https://api.anthropic.com  # or https://openrouter.ai/api for OpenRouter
-CLAUDE_MODEL=claude-haiku-5-5      # or openrouter/free model name
+ANTHROPIC_BASE_URL=https://api.anthropic.com   # or https://openrouter.ai/api
+CLAUDE_MODEL=claude-haiku-5-5                  # or an OpenRouter model name
 ```
 
-### 3. Run the server
+Start the server, then open http://localhost:8000:
+
 ```bash
 uvicorn app.main:app --reload
 ```
-The API will be available at `http://localhost:8000`.
 
-### 4. Test the endpoints
-```bash
-# Health check
-curl http://localhost:8000/health
-
-# Code review
-curl -X POST http://localhost:8000/review \
-  -H "Content-Type: application/json" \
-  -d '{"code": "def foo():\n    return 1/0", "language": "python"}'
-```
-
-## API Endpoints
+## API
 
 | Method | Path | Description |
 |--------|------|-------------|
-| GET | `/health` | Health check - returns `{"status": "ok"}` |
-| POST | `/review` | Review code - accepts `{"code": str, "language": str}` |
+| GET | `/health` | Health check |
+| POST | `/review` | Body: `{"code": "...", "language": "python"}` |
 
-## Response Format
+The response has a `summary` and a list of `issues`, each with `line`, `severity`, `category`, `problem` and `fix`.
 
-```json
-{
-  "summary": "Brief overall assessment",
-  "issues": [
-    {
-      "line": 10,
-      "severity": "high|medium|low",
-      "category": "bug|security|performance|style",
-      "problem": "Specific issue description",
-      "fix": "Concrete fix suggestion"
-    }
-  ]
-}
+Errors: `400` for empty or over-long code, `429` when the hourly limit is reached, `502` if the model call fails or returns invalid JSON.
+
+## Testing
+
+```bash
+pytest                       # automated tests
+python scripts/evaluate.py   # checks how many of 10 planted bugs are caught (uses API calls)
 ```
 
-## Error Responses
+## Limitations
 
-- `400` - Invalid input (empty code or >500 lines)
-- `502` - Upstream API error or invalid model response
+AI reviews can miss bugs or report false ones, so check suggestions before applying them.
